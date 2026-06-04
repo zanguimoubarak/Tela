@@ -28,11 +28,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -43,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cm.maroua.tela.data.TelaClient
 import cm.maroua.tela.data.TelaDashboardStats
-import cm.maroua.tela.data.TelaDemoRepository
+import cm.maroua.tela.data.TelaRepository
 import cm.maroua.tela.data.TelaOrder
 import cm.maroua.tela.data.TelaOrderStatus
 import cm.maroua.tela.data.TelaWorkshopProfile
@@ -79,11 +81,13 @@ fun TelaApp() {
     ) {
         var selectedTab by remember { mutableIntStateOf(0) }
         val tabs = listOf("Accueil", "Clients", "Commandes", "Profil")
-        val clients = remember { TelaDemoRepository.clients }
-        val orders = remember { TelaDemoRepository.orders }
-        val stats = remember { TelaDemoRepository.dashboardStats }
-        val profile = remember { TelaDemoRepository.profile }
-        val featuredOrder = remember { TelaDemoRepository.featuredOrder }
+        val context = LocalContext.current
+        val repository = remember(context) { TelaRepository.getInstance(context.applicationContext) }
+        val clients by repository.clients.collectAsState(initial = TelaRepository.initialClients)
+        val orders by repository.orders.collectAsState(initial = TelaRepository.initialOrders)
+        val stats by repository.dashboardStats.collectAsState(initial = TelaRepository.initialDashboardStats)
+        val profile by repository.profile.collectAsState(initial = TelaRepository.initialProfile)
+        val featuredOrder by repository.featuredOrder.collectAsState(initial = TelaRepository.initialFeaturedOrder)
 
         Scaffold(
             bottomBar = {
