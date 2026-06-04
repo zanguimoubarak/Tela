@@ -21,12 +21,33 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Assignment
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.Diamond
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Help
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.filled.Receipt
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Straighten
+import androidx.compose.material.icons.filled.Style
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -39,6 +60,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -96,7 +118,7 @@ fun TelaApp() {
                         NavigationBarItem(
                             selected = selectedTab == index,
                             onClick = { selectedTab = index },
-                            icon = { Text(tabEmoji(label), fontSize = 20.sp) },
+                            icon = { Icon(tabIcon(label), contentDescription = label) },
                             label = { Text(label, fontSize = 11.sp) },
                         )
                     }
@@ -120,11 +142,11 @@ fun TelaApp() {
     }
 }
 
-private fun tabEmoji(label: String): String = when (label) {
-    "Accueil" -> "⌂"
-    "Clients" -> "♟"
-    "Commandes" -> "▰"
-    else -> "●"
+private fun tabIcon(label: String): ImageVector = when (label) {
+    "Accueil" -> Icons.Filled.Home
+    "Clients" -> Icons.Filled.People
+    "Commandes" -> Icons.Filled.Assignment
+    else -> Icons.Filled.Person
 }
 
 @Composable
@@ -152,9 +174,9 @@ private fun HomeScreen(stats: TelaDashboardStats, orders: List<TelaOrder>) {
                 modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                CategoryCard("🧵", "Boubou", Modifier.weight(1f))
-                CategoryCard("💐", "Mariage", Modifier.weight(1f))
-                CategoryCard("💎", "Soirée", Modifier.weight(1f))
+                CategoryCard(Icons.Filled.ContentCut, "Boubou", Modifier.weight(1f))
+                CategoryCard(Icons.Filled.Favorite, "Mariage", Modifier.weight(1f))
+                CategoryCard(Icons.Filled.Diamond, "Soirée", Modifier.weight(1f))
             }
         }
     }
@@ -171,7 +193,7 @@ private fun HeroHeader() {
             .padding(22.dp),
     ) {
         Text("BIENVENUE", color = Color.White.copy(alpha = 0.72f), fontSize = 12.sp)
-        Text("Bonjour, Moussa 👋", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text("Bonjour, Moussa", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text("Atelier Têla · Maroua", color = Color.White.copy(alpha = 0.82f), fontSize = 12.sp)
         Spacer(Modifier.height(18.dp))
         SearchPill("Rechercher client, commande…")
@@ -188,7 +210,12 @@ private fun SearchPill(text: String) {
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("⌕", color = Color.White.copy(alpha = 0.8f), fontSize = 18.sp)
+        Icon(
+            Icons.Filled.Search,
+            contentDescription = null,
+            tint = Color.White.copy(alpha = 0.8f),
+            modifier = Modifier.size(18.dp),
+        )
         Spacer(Modifier.width(10.dp))
         Text(text, color = Color.White.copy(alpha = 0.78f), fontSize = 14.sp)
     }
@@ -239,14 +266,14 @@ private fun ClientsScreen(clients: List<TelaClient>) {
             .padding(horizontal = 18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { ScreenTopBar("‹", "Mes Clients", "+") }
+        item { ScreenTopBar(Icons.Filled.ArrowBack, "Mes Clients", Icons.Filled.Add) }
         item { LightSearchPill("Rechercher un client…") }
         items(clients) { client -> ClientCard(client) }
     }
 }
 
 @Composable
-private fun ScreenTopBar(left: String, title: String, right: String) {
+private fun ScreenTopBar(leftIcon: ImageVector, title: String, rightIcon: ImageVector) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -254,22 +281,33 @@ private fun ScreenTopBar(left: String, title: String, right: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        CircleButton(left)
+        CircleIconButton(leftIcon, contentDescription = "Retour")
         Text(title, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        CircleButton(right)
+        CircleIconButton(rightIcon, contentDescription = "Ajouter")
     }
 }
 
 @Composable
-private fun CircleButton(text: String) {
+private fun CircleIconButton(
+    icon: ImageVector,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    tint: Color = Orange,
+    containerColor: Color = Color(0xFFF3E9DD),
+) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .size(34.dp)
             .clip(RoundedCornerShape(10.dp))
-            .background(Color(0xFFF3E9DD)),
+            .background(containerColor),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, color = Orange, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = tint,
+            modifier = Modifier.size(19.dp),
+        )
     }
 }
 
@@ -283,7 +321,12 @@ private fun LightSearchPill(text: String) {
             .padding(horizontal = 14.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("⌕", color = Color(0xFFC2936E), fontSize = 18.sp)
+        Icon(
+            Icons.Filled.Search,
+            contentDescription = null,
+            tint = Color(0xFFC2936E),
+            modifier = Modifier.size(18.dp),
+        )
         Spacer(Modifier.width(10.dp))
         Text(text, color = Color(0xFFC2936E), fontSize = 14.sp)
     }
@@ -309,8 +352,8 @@ private fun ClientCard(client: TelaClient) {
                 Text("${client.orderCount} commandes", color = Orange, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                CircleButton("☎")
-                CircleButton("▣")
+                CircleIconButton(Icons.Filled.Phone, contentDescription = "Appeler")
+                CircleIconButton(Icons.Filled.Assignment, contentDescription = "Voir les commandes")
             }
         }
     }
@@ -357,11 +400,11 @@ private fun OrderDetailHeader(order: TelaOrder) {
             .padding(20.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            CircleButton("‹")
+            CircleIconButton(Icons.Filled.ArrowBack, contentDescription = "Retour")
             Spacer(Modifier.width(12.dp))
             Text("Détail commande", color = Color.White, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
-            Text("▮", color = Color.White)
+            Icon(Icons.Filled.MoreVert, contentDescription = "Plus d'options", tint = Color.White)
         }
         Spacer(Modifier.height(18.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -396,7 +439,7 @@ private fun DateCard(label: String, value: String, modifier: Modifier = Modifier
 
 @Composable
 private fun MeasurementsPanel(order: TelaOrder) {
-    InfoPanel(title = "📐  Mesures") {
+    InfoPanel(icon = Icons.Filled.Straighten, title = "Mesures") {
         order.measurements.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { measurement ->
@@ -424,7 +467,7 @@ private fun MeasurementItem(value: String, label: String, modifier: Modifier = M
 
 @Composable
 private fun ProgressPanel(order: TelaOrder) {
-    InfoPanel(title = "✂️  Avancement") {
+    InfoPanel(icon = Icons.Filled.ContentCut, title = "Avancement") {
         order.progress.forEach { step ->
             Row(
                 modifier = Modifier.padding(vertical = 6.dp),
@@ -437,7 +480,14 @@ private fun ProgressPanel(order: TelaOrder) {
                         .background(if (step.isCompleted) Orange else Color(0xFFE5E0DA)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(if (step.isCompleted) "✓" else "", color = Color.White, fontSize = 13.sp)
+                    if (step.isCompleted) {
+                        Icon(
+                            Icons.Filled.Check,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(15.dp),
+                        )
+                    }
                 }
                 Spacer(Modifier.width(12.dp))
                 Text(
@@ -452,7 +502,7 @@ private fun ProgressPanel(order: TelaOrder) {
 }
 
 @Composable
-private fun InfoPanel(title: String, content: @Composable Column.() -> Unit) {
+private fun InfoPanel(icon: ImageVector, title: String, content: @Composable Column.() -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
@@ -460,7 +510,11 @@ private fun InfoPanel(title: String, content: @Composable Column.() -> Unit) {
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(title, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(icon, contentDescription = null, tint = Orange, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(title, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            }
             Spacer(Modifier.height(12.dp))
             content()
         }
@@ -508,20 +562,26 @@ private fun OrderCard(order: TelaOrder) {
 
 @Composable
 private fun StatusChip(text: String, color: Color) {
-    Text(
-        text = "● $text",
-        color = color,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
+    Row(
         modifier = Modifier
             .clip(RoundedCornerShape(50))
             .background(color.copy(alpha = 0.12f))
             .padding(horizontal = 10.dp, vertical = 5.dp),
-    )
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(7.dp)
+                .clip(CircleShape)
+                .background(color),
+        )
+        Text(text = text, color = color, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+    }
 }
 
 @Composable
-private fun CategoryCard(icon: String, label: String, modifier: Modifier = Modifier) {
+private fun CategoryCard(icon: ImageVector, label: String, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(14.dp),
@@ -533,7 +593,8 @@ private fun CategoryCard(icon: String, label: String, modifier: Modifier = Modif
                 .padding(vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(icon, fontSize = 20.sp)
+            Icon(icon, contentDescription = null, tint = Orange, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.height(6.dp))
             Text(label, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
     }
@@ -544,7 +605,7 @@ private fun ProfileScreen(profile: TelaWorkshopProfile, stats: TelaDashboardStat
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(CardWhite),
+            .background(Cream),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(44.dp))
@@ -574,10 +635,10 @@ private fun ProfileScreen(profile: TelaWorkshopProfile, stats: TelaDashboardStat
                 .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ProfileMenu("📍", profile.workshopName, profile.location)
-            ProfileMenu("🧶", "Mes spécialités", profile.specialties)
-            ProfileMenu("🧾", "Mes tarifs", "Voir la grille tarifaire")
-            ProfileMenu("🕘", "Aide & support", "Centre d'assistance Têla")
+            ProfileMenu(Icons.Filled.LocationOn, profile.workshopName, profile.location)
+            ProfileMenu(Icons.Filled.Style, "Mes spécialités", profile.specialties)
+            ProfileMenu(Icons.Filled.Receipt, "Mes tarifs", "Voir la grille tarifaire")
+            ProfileMenu(Icons.Filled.Help, "Aide & support", "Centre d'assistance Têla")
         }
     }
 }
@@ -591,7 +652,7 @@ private fun ProfileStat(value: String, label: String) {
 }
 
 @Composable
-private fun ProfileMenu(icon: String, title: String, subtitle: String) {
+private fun ProfileMenu(icon: ImageVector, title: String, subtitle: String) {
     Card(
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = CardWhite),
@@ -609,13 +670,15 @@ private fun ProfileMenu(icon: String, title: String, subtitle: String) {
                     .clip(RoundedCornerShape(12.dp))
                     .background(Color(0xFFFFF1DC)),
                 contentAlignment = Alignment.Center,
-            ) { Text(icon, fontSize = 18.sp) }
+            ) {
+                Icon(icon, contentDescription = null, tint = Orange, modifier = Modifier.size(20.dp))
+            }
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(title, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 Text(subtitle, color = Muted, fontSize = 11.sp)
             }
-            Text("›", color = Muted, fontSize = 22.sp)
+            Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null, tint = Muted)
         }
     }
 }
